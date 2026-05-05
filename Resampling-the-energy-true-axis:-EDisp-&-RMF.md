@@ -1,0 +1,5 @@
+Context: Default RMF are rather large (1000s of entries), making the 3D dataset pretty large in memory. Standard Gammapy can resample the reco energy using `resample_energy_axis`, either directly on the dataset or on the EDispKernel and maps individually. But this will only affect the reco energy. Resampling the energy true axis can further reduce memory, especially on the PSF, which is in energy true.
+
+Using `resample_energy_axis` on the energy true axis of an `EDispKernel` will work without errors but provide a wrong output, namely the pdf does not sum to one anymore, but to the number of bins combined. This will lead to an underestimation of the flux by the rebinning factor. This is the typical average vs sum problem in resampling. Resampling over energy reco should sum, resampling over energy true should average.
+
+A possible fix is either to use the `weights` parameter or to divide the resampled `EDispKernel` by the respective number of combined energy true bins (downsampling factor if uniform downsampling).
